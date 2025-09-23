@@ -1,0 +1,7 @@
+# Use command DebugPackets to see what packets are being send from client
+# Some of the packets need to be whitelisted as otherwise there are issues client side
+# For example if you do not whitelist ftbquests:request_team_data_message, client even after login won't be able to see quests (Quests will be locked)
+whiteListedPackets:
+  - minecraft:register
+  - jpremium:state
+  - ftbquests:request_team_data_message
