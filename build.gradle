@@ -1,7 +1,6 @@
 plugins {
     id 'java-library'
     id 'net.neoforged.gradle.userdev' version '7.0.184'
-    id("com.github.johnrengelman.shadow") version "8.1.1"
 }
 
 version = mod_version
@@ -26,7 +25,6 @@ dependencies {
     compileOnly "net.neoforged:neoforge:${neo_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    compileOnly 'org.spigotmc:spigot-api:1.21.1-R0.1-SNAPSHOT'
     compileOnly 'org.yaml:snakeyaml:+'
 
     compileOnly(files("libs/JPremium-CLEARED-1.26.0.jar"))
@@ -72,15 +70,4 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
-}
-
-shadowJar {
-    dependencies {
-        exclude(dependency('org.checkerframework:checker-qual'))
-        exclude(dependency("net.java.dev.jna:jna"))
-        exclude(dependency("net.java.dev.jna:jna-platform"))
-        exclude(dependency("com.google.errorprone:error_prone_annotations"))
-        exclude(dependency("org.slf4j:jcl-over-slf4j"))
-        exclude(dependency("org.slf4j:slf4j-api"))
-    }
 }
