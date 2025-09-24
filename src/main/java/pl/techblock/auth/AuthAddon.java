@@ -1,11 +1,10 @@
 package pl.techblock.auth;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import pl.techblock.auth.commands.DebugPackets;
@@ -15,8 +14,8 @@ public class AuthAddon {
 
     private static final Logger logger = LogManager.getLogger();
 
-    public AuthAddon(IEventBus modBus, ModContainer container) {
-        NeoForge.EVENT_BUS.addListener(this::onRegisterCommandEvent);
+    public AuthAddon(FMLJavaModLoadingContext context) {
+        MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommandEvent);
         Config.readConfig();
     }
 
