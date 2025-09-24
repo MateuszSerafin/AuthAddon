@@ -1,9 +1,8 @@
 package pl.techblock.auth.mixins;
 
-import net.minecraft.network.protocol.game.*;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.FilteredText;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.network.play.ServerPlayNetHandler;
+import net.minecraft.network.play.client.*;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,198 +13,198 @@ import pl.techblock.auth.AuthHandler;
 import pl.techblock.auth.Config;
 import java.util.List;
 
-@Mixin(ServerGamePacketListenerImpl.class)
+@Mixin(ServerPlayNetHandler.class)
 public class BlockPlayerThingsIfNotLoggedInThingMixin {
     
     @Shadow
-    public ServerPlayer player;
+    public ServerPlayerEntity player;
 
     @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
-    public void handleCustomPayload(ServerboundCustomPayloadPacket packet, CallbackInfo ci) {
-        if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString()) && !Config.whiteListedPackets.contains(packet.getIdentifier().toString())) {
+    public void handleCustomPayload(CCustomPayloadPacket p_147349_1_, CallbackInfo ci) {
+        if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString()) && !Config.whiteListedPackets.contains(p_147349_1_.getName().toString())) {
             if(Config.debugPackets) {
-                AuthAddon.getLOGGER().info("Skipping packet:\"{}\" for player {}", packet.getIdentifier().toString(), this.player.getUUID());
+                AuthAddon.getLOGGER().info("Skipping packet:\"{}\" for player {}", p_147349_1_.getName().toString(), this.player.getUUID());
             }
             ci.cancel();
             return;
         }
         if(Config.debugPackets) {
-            AuthAddon.getLOGGER().info("Letting through packet:\"{}\" for player {}", packet.getIdentifier().toString(), this.player.getUUID());
+            AuthAddon.getLOGGER().info("Letting through packet:\"{}\" for player {}", p_147349_1_.getName().toString(), this.player.getUUID());
         }
     }
 
     @Inject(method = "handlePlayerInput", at = @At("HEAD"), cancellable = true)
-    public void handlePlayerInput(ServerboundPlayerInputPacket packet, CallbackInfo ci) {
+    public void handlePlayerInput(CInputPacket p_147358_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleMoveVehicle", at = @At("HEAD"), cancellable = true)
-    public void handleMoveVehicle(ServerboundMoveVehiclePacket packet, CallbackInfo ci) {
+    public void handleMoveVehicle(CMoveVehiclePacket p_184338_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleAcceptTeleportPacket", at = @At("HEAD"), cancellable = true)
-    public void handleAcceptTeleportPacket(ServerboundAcceptTeleportationPacket packet, CallbackInfo ci) {
+    public void handleAcceptTeleportPacket(CConfirmTeleportPacket p_184339_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
     
     @Inject(method = "handleRecipeBookSeenRecipePacket", at = @At("HEAD"), cancellable = true)
-    public void handleRecipeBookSeenRecipePacket(ServerboundRecipeBookSeenRecipePacket packet, CallbackInfo ci) {
+    public void handleRecipeBookSeenRecipePacket(CMarkRecipeSeenPacket p_191984_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleRecipeBookChangeSettingsPacket", at = @At("HEAD"), cancellable = true)
-    public void handleRecipeBookChangeSettingsPacket(ServerboundRecipeBookChangeSettingsPacket packet, CallbackInfo ci) {
+    public void handleRecipeBookChangeSettingsPacket(CUpdateRecipeBookStatusPacket p_241831_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSeenAdvancements", at = @At("HEAD"), cancellable = true)
-    public void handleSeenAdvancements(ServerboundSeenAdvancementsPacket packet, CallbackInfo ci) {
+    public void handleSeenAdvancements(CSeenAdvancementsPacket p_194027_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSetCommandBlock", at = @At("HEAD"), cancellable = true)
-    public void handleSetCommandBlock(ServerboundSetCommandBlockPacket packet, CallbackInfo ci) {
+    public void handleSetCommandBlock(CUpdateCommandBlockPacket p_210153_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSetCommandMinecart", at = @At("HEAD"), cancellable = true)
-    public void handleSetCommandMinecart(ServerboundSetCommandMinecartPacket packet, CallbackInfo ci) {
+    public void handleSetCommandMinecart(CUpdateMinecartCommandBlockPacket p_210158_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handlePickItem", at = @At("HEAD"), cancellable = true)
-    public void handlePickItem(ServerboundPickItemPacket packet, CallbackInfo ci) {
+    public void handlePickItem(CPickItemPacket p_210152_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleRenameItem", at = @At("HEAD"), cancellable = true)
-    public void  handleRenameItem(ServerboundRenameItemPacket packet, CallbackInfo ci) {
+    public void  handleRenameItem(CRenameItemPacket p_210155_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSetBeaconPacket", at = @At("HEAD"), cancellable = true)
-    public void handleSetBeaconPacket(ServerboundSetBeaconPacket packet, CallbackInfo ci) {
+    public void handleSetBeaconPacket(CUpdateBeaconPacket p_210154_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSetStructureBlock", at = @At("HEAD"), cancellable = true)
-    public void handleSetStructureBlock(ServerboundSetStructureBlockPacket packet, CallbackInfo ci) {
+    public void handleSetStructureBlock(CUpdateStructureBlockPacket p_210157_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSetJigsawBlock", at = @At("HEAD"), cancellable = true)
-    public void handleSetJigsawBlock(ServerboundSetJigsawBlockPacket packet, CallbackInfo ci) {
+    public void handleSetJigsawBlock(CUpdateJigsawBlockPacket p_217262_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
     
     @Inject(method = "handleJigsawGenerate", at = @At("HEAD"), cancellable = true)
-    public void handleJigsawGenerate(ServerboundJigsawGeneratePacket packet, CallbackInfo ci) {
+    public void handleJigsawGenerate(CJigsawBlockGeneratePacket p_230549_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSelectTrade", at = @At("HEAD"), cancellable = true)
-    public void handleSelectTrade(ServerboundSelectTradePacket packet, CallbackInfo ci) {
+    public void handleSelectTrade(CSelectTradePacket p_210159_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleEditBook", at = @At("HEAD"), cancellable = true)
-    public void handleEditBook(ServerboundEditBookPacket packet, CallbackInfo ci) {
+    public void handleEditBook(CEditBookPacket p_210156_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "updateBookContents", at = @At("HEAD"), cancellable = true)
-    public void updateBookContents(List<FilteredText> pages, int index, CallbackInfo ci) {
+    public void updateBookContents(List<String> pages, int index, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleEntityTagQuery", at = @At("HEAD"), cancellable = true)
-    public void handleEntityTagQuery(ServerboundEntityTagQuery packet, CallbackInfo ci) {
+    public void handleEntityTagQuery(CQueryEntityNBTPacket p_211526_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleBlockEntityTagQuery", at = @At("HEAD"), cancellable = true)
-    public void handleBlockEntityTagQuery(ServerboundBlockEntityTagQuery p_9837_, CallbackInfo ci) {
+    public void handleBlockEntityTagQuery(CQueryTileEntityNBTPacket p_211525_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handlePlayerAction", at = @At("HEAD"), cancellable = true)
-    public void handlePlayerAction(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
+    public void handlePlayerAction(CPlayerDiggingPacket p_147345_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleUseItemOn", at = @At("HEAD"), cancellable = true)
-    public void handleUseItemOn(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
+    public void handleUseItemOn(CPlayerTryUseItemOnBlockPacket p_184337_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleUseItem", at = @At("HEAD"), cancellable = true)
-    public void handleUseItem(ServerboundUseItemPacket packet, CallbackInfo ci) {
+    public void handleUseItem(CPlayerTryUseItemPacket p_147346_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleTeleportToEntityPacket", at = @At("HEAD"), cancellable = true)
-    public void handleTeleportToEntityPacket(ServerboundTeleportToEntityPacket packet, CallbackInfo ci) {
+    public void handleTeleportToEntityPacket(CSpectatePacket p_175088_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handlePaddleBoat", at = @At("HEAD"), cancellable = true)
-    public void handlePaddleBoat(ServerboundPaddleBoatPacket packet, CallbackInfo ci) {
+    public void handlePaddleBoat(CSteerBoatPacket p_184340_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSetCarriedItem", at = @At("HEAD"), cancellable = true)
-    public void handleSetCarriedItem(ServerboundSetCarriedItemPacket packet, CallbackInfo ci) {
+    public void handleSetCarriedItem(CHeldItemChangePacket p_147355_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleAnimate", at = @At("HEAD"), cancellable = true)
-    public void handleAnimate(ServerboundSwingPacket packet, CallbackInfo ci) {
+    public void handleAnimate(CAnimateHandPacket p_175087_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handlePlayerCommand", at = @At("HEAD"), cancellable = true)
-    public void handlePlayerCommand(ServerboundPlayerCommandPacket packet, CallbackInfo ci) {
+    public void handlePlayerCommand(CEntityActionPacket p_147357_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleInteract", at = @At("HEAD"), cancellable = true)
-    public void handleInteract(ServerboundInteractPacket packet, CallbackInfo ci) {
+    public void handleInteract(CUseEntityPacket p_147340_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleContainerClose", at = @At("HEAD"), cancellable = true)
-    public void handleContainerClose(ServerboundContainerClosePacket packet, CallbackInfo ci) {
+    public void handleContainerClose(CCloseWindowPacket p_147356_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleContainerClick", at = @At("HEAD"), cancellable = true)
-    public void handleContainerClick(ServerboundContainerClickPacket packet, CallbackInfo ci) {
+    public void handleContainerClick(CClickWindowPacket p_147351_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handlePlaceRecipe", at = @At("HEAD"), cancellable = true)
-    public void handlePlaceRecipe(ServerboundPlaceRecipePacket packet, CallbackInfo ci) {
+    public void handlePlaceRecipe(CPlaceRecipePacket p_194308_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleContainerButtonClick", at = @At("HEAD"), cancellable = true)
-    public void handleContainerButtonClick(ServerboundContainerButtonClickPacket packet, CallbackInfo ci) {
+    public void handleContainerButtonClick(CEnchantItemPacket p_147338_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSetCreativeModeSlot", at = @At("HEAD"), cancellable = true)
-    public void handleSetCreativeModeSlot(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
+    public void handleSetCreativeModeSlot(CCreativeInventoryActionPacket p_147344_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handleSignUpdate", at = @At("HEAD"), cancellable = true)
-    public void handleSignUpdate(ServerboundSignUpdatePacket packet, CallbackInfo ci) {
+    public void handleSignUpdate(CUpdateSignPacket p_147343_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 
     @Inject(method = "handlePlayerAbilities", at = @At("HEAD"), cancellable = true)
-    public void handlePlayerAbilities(ServerboundPlayerAbilitiesPacket packet, CallbackInfo ci) {
+    public void handlePlayerAbilities(CPlayerAbilitiesPacket p_147348_1_, CallbackInfo ci) {
         if(!AuthHandler.isAuthed(this.player.getUUID(), this.player.getDisplayName().getString())) ci.cancel();
     }
 }
